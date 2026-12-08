@@ -186,6 +186,7 @@ class EmbeddedPostgres {
                     ...this.options.initdbFlags,
                 ], {
                     ...permissionIds,
+                    windowsHide: true,
                     env: {
                         ...process.env,
                         LC_MESSAGES: locale,
@@ -248,6 +249,7 @@ class EmbeddedPostgres {
                 ...this.options.postgresFlags,
             ], {
                 ...permissionIds,
+                windowsHide: true,
                 env: {
                     ...process.env,
                     LC_MESSAGES: locale,
@@ -298,7 +300,7 @@ class EmbeddedPostgres {
                 }
 
                 // Actually kill the process using the Windows taskkill command
-                spawn('taskkill', ['/pid', this.process.pid.toString(), '/f', '/t']);
+                spawn('taskkill', ['/pid', this.process.pid.toString(), '/f', '/t'], { windowsHide: true });
             } else {
                 // If on a sane OS, simply kill using SIGINT
                 this.process?.kill('SIGINT');
