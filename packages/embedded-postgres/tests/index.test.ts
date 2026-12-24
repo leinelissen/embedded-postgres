@@ -84,6 +84,22 @@ it('should be able to start and stop a cluster', async () => {
     await pg.start();
 });
 
+it('should be able to stop a cluster that failed to start', async () => {
+    pg = new EmbeddedPostgres({
+        ...DEFAULT_SETTINGS,
+        persistent: false,
+        postgresFlags: ['-c', 'not_a_setting=1'],
+    });
+    await pg.initialise();
+
+    const hasStarted = await pg.start().then(() => true, () => false);
+    expect(hasStarted).toBe(false);
+
+    // The process is already gone, but stop() should still clean up
+    await pg.stop();
+    await expect(fs.stat(DB_PATH)).rejects.toThrow('ENOENT');
+}, 30_000);
+
 // it('should throw an error if the cluster is attempted to be started without initialising', async () => {
 //     pg = new EmbeddedPostgres(DEFAULT_SETTINGS);
 //     try {

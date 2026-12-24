@@ -287,6 +287,13 @@ class EmbeddedPostgres {
 
         // Kill the existing postgres process
         await new Promise<void>((resolve) => {
+            // GUARD: If the process has already exited, the exit event won't
+            // fire again and there is nothing left to kill
+            if (this.process?.exitCode !== null || this.process.signalCode !== null) {
+                resolve();
+                return;
+            }
+
             // Register a handler for when the process finally exists
             this.process?.on('exit', resolve);
 
