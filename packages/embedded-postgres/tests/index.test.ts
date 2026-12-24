@@ -171,6 +171,17 @@ it('should automatically remove files when persistent is set to false', async ()
         .toThrow();
 });
 
+it('should reject with the reason when Postgres exits before it is ready', async () => {
+    // Postgres refuses an unknown setting before it reads the data directory
+    const cluster = new EmbeddedPostgres({
+        ...DEFAULT_SETTINGS,
+        postgresFlags: ['--not_a_setting=1'],
+    });
+    await expect(cluster.start())
+        .rejects
+        .toMatchObject({ message: expect.stringMatching(/code: 1, signal: null.*not_a_setting/s) });
+});
+
 it('should ensure binary files have correct permissions', async () => {
     // r-xr-xr-x permissions (365 in decimal, 0o555 in octal)
     const expectedPermissions = 0b101101101;

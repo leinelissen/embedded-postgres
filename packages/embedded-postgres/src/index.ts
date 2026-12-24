@@ -255,9 +255,12 @@ class EmbeddedPostgres {
             });
 
             // Connect to stderr, as that is where the messages get sent
+            let stderrOutput = '';
             this.process.stderr?.on('data', (chunk: Buffer) => {
                 // Parse the data as a string and log it
                 const message = chunk.toString('utf-8');
+                // Only keep the end, as the server may log for a long time
+                stderrOutput = (stderrOutput + message).slice(-4096);
                 this.options.onLog(message); 
 
                 // GUARD: Check for the right message to determine server start
@@ -267,8 +270,8 @@ class EmbeddedPostgres {
             });
 
             // In case the process exits early, the promise is rejected.
-            this.process.on('close', () => {
-                reject();
+            this.process.on('close', (code, signal) => {
+                reject(new Error(`Postgres exited before it was ready (code: ${code ?? 'null'}, signal: ${signal ?? 'null'}). ERROR OUTPUT: ${stderrOutput}`));
             });
         });
     }
